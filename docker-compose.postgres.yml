@@ -1,0 +1,23 @@
+# Postgres 17 with pgvector, the same image Auto Ontology's own compose file uses.
+# Only the database. The Auto Ontology server and the UI are not needed.
+#   docker compose -f docker-compose.postgres.yml up -d
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: sap-lift-postgres
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DATABASE:-auto_ontology}
+    volumes:
+      - sap_lift_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DATABASE:-auto_ontology}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sap_lift_pg:

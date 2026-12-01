@@ -39,6 +39,10 @@ uv run pytest
 
 Output follows the layout that [NVIDIA/auto-ontology-eval](https://github.com/NVIDIA/auto-ontology-eval) reads: `datasets/<name>/evaluation.json` and `datasets/<name>/<name>/<name>.sqlite`. `difficulty` holds the case type so reports group by it. `datasets/manifest.json` has hashes and the dev/test index ranges. `datasets/unanswerable.json` is scored separately.
 
+## Module 0 helpers
+
+`scripts/module0/` has the setup checks (`preflight.sh`, `check_endpoints.py`, `env.openrouter.example`), `docker-compose.postgres.yml` starts Postgres with pgvector, and `scripts/run_eval.py` runs the eval harness on these datasets. The step-by-step runbook is kept in the author's notes.
+
 ## License
 
 Apache-2.0. Auto Ontology and its eval harness are Apache-2.0 and are used as pinned dependencies, not copied.
