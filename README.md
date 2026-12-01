@@ -2,7 +2,7 @@
 
 Does [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) help a model write correct SQL, compared with giving it only the schema? This repo builds the test data and questions to find out, on a synthetic German SAP-style procure-to-pay database.
 
-**Status:** Module 1 (dataset) is done. The evaluation runs (schema-only floor vs Auto Ontology draft, with a hosted model and a small local model) are not done yet, so there are no results here.
+**Status:** Module 1 (dataset) is done, and the schema-only arm and scorer are ready. The evaluation runs (schema-only floor vs Auto Ontology draft, with a hosted model and a small local model) are not done yet, so there are no results here.
 
 ## What is in the data
 
@@ -39,9 +39,16 @@ uv run pytest
 
 Output follows the layout that [NVIDIA/auto-ontology-eval](https://github.com/NVIDIA/auto-ontology-eval) reads: `datasets/<name>/evaluation.json` and `datasets/<name>/<name>/<name>.sqlite`. `difficulty` holds the case type so reports group by it. `datasets/manifest.json` has hashes and the dev/test index ranges. `datasets/unanswerable.json` is scored separately.
 
-## Module 0 helpers
+## Setup, dry run and scoring
 
-`scripts/module0/` has the setup checks (`preflight.sh`, `check_endpoints.py`, `env.openrouter.example`), `docker-compose.postgres.yml` starts Postgres with pgvector, and `scripts/run_eval.py` runs the eval harness on these datasets. The step-by-step runbook is kept in the author's notes.
+- `scripts/module0/`: setup checks (`preflight.sh`, `check_endpoints.py`, `env.openrouter.example`) and `build_gym_wheel.sh`. The pinned nemo-gym version is not on PyPI, so the Gym server environments need a local wheel.
+- `docker-compose.postgres.yml`: Postgres 17 with pgvector.
+- `scripts/run_eval.py`: runs the eval harness on these datasets (patches in the two dataset names, links the data, uses the local wheel).
+- `scripts/dry_run.py`: runs the schema-only arm end to end with a local fake model that answers with the gold SQL. No key, no cost. Passes only if the install, the Gym servers, the verifier and the scorer all work.
+- `sap-lift score <rollouts.jsonl> --variant tech`: accuracy by case type, language, split and German-English pair, plus health and cost.
+- `sap-lift unanswerable ...`: schema-only probe for the 15 unanswerable questions, scored apart from execution accuracy.
+
+The step-by-step runbook is kept in the author's notes.
 
 ## License
 
