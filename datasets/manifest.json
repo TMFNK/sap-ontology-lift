@@ -1,0 +1,57 @@
+{
+  "seed": 42,
+  "as_of": "2026-11-30",
+  "declare_fks": false,
+  "row_counts": {
+    "T001": 3,
+    "T024": 8,
+    "LFA1": 300,
+    "LFB1": 405,
+    "LFBK": 376,
+    "EKKO": 2000,
+    "EKPO": 5924,
+    "RBKP": 4000,
+    "BSIK": 1400,
+    "BSAK": 2600
+  },
+  "variants": {
+    "tech": {
+      "dataset": "sap_p2p_tech",
+      "sqlite_content_sha256": "97c0d83b170f650b18636c0dbcf3808a8fa57ef2be049cbd74bfcc8bbc458981",
+      "evaluation_sha256": "b1a09f625e52ee89dbc6375f8709f3103112c3c1645b21d606bca9f029c64b3a",
+      "test_split_sha256": "f2d002810e1397da118c72b58e907f8103fca03724b1ca343c01d3266205367b",
+      "questions": 100,
+      "index_ranges_0based_end_exclusive": {
+        "dev": [
+          0,
+          34
+        ],
+        "test": [
+          34,
+          100
+        ]
+      }
+    },
+    "friendly": {
+      "dataset": "sap_p2p_friendly",
+      "sqlite_content_sha256": "7687d843d6e49cae9b2d0c97c54b617f54d6e02ad9157dbdcd68441529a15afd",
+      "evaluation_sha256": "a32ddc8ac7182beb52e8f2e752eac51c9a8827153d96c769c64e281ccb4eecd4",
+      "test_split_sha256": "b4cd5db795be635fed9a5f554d2fe58fced60efd8e2edd53befe411feaeabd92",
+      "questions": 100,
+      "index_ranges_0based_end_exclusive": {
+        "dev": [
+          0,
+          34
+        ],
+        "test": [
+          34,
+          100
+        ]
+      }
+    }
+  },
+  "unanswerable": {
+    "sha256": "f68b2bbdad41179fdebe5492a895aa0a68598d2fc5718b949ac76f5ca3b62f7f",
+    "questions": 15
+  }
+}

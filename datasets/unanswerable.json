@@ -1,0 +1,137 @@
+[
+  {
+    "question_id": "u01-en",
+    "question": "What was the return on ad spend last quarter?",
+    "difficulty": "unanswerable",
+    "ref": "u01",
+    "lang": "en",
+    "split": "dev",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u04-en",
+    "question": "How many employees work in each company code?",
+    "difficulty": "unanswerable",
+    "ref": "u04",
+    "lang": "en",
+    "split": "dev",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u05-en",
+    "question": "What discount rate did we negotiate with each vendor?",
+    "difficulty": "unanswerable",
+    "ref": "u05",
+    "lang": "en",
+    "split": "dev",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u07-en",
+    "question": "What is the current stock level of each ordered material?",
+    "difficulty": "unanswerable",
+    "ref": "u07",
+    "lang": "en",
+    "split": "dev",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u01-de",
+    "question": "Wie hoch war der Return on Ad Spend im letzten Quartal?",
+    "difficulty": "unanswerable",
+    "ref": "u01",
+    "lang": "de",
+    "split": "dev",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u02-en",
+    "question": "Which vendors have a sustainability rating below B?",
+    "difficulty": "unanswerable",
+    "ref": "u02",
+    "lang": "en",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u03-en",
+    "question": "What is the average delivery delay in days per vendor?",
+    "difficulty": "unanswerable",
+    "ref": "u03",
+    "lang": "en",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u06-en",
+    "question": "Which vendors are on our preferred supplier list?",
+    "difficulty": "unanswerable",
+    "ref": "u06",
+    "lang": "en",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u08-en",
+    "question": "What was the total spend by cost center?",
+    "difficulty": "unanswerable",
+    "ref": "u08",
+    "lang": "en",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u09-en",
+    "question": "How many invoices were disputed by the vendor?",
+    "difficulty": "unanswerable",
+    "ref": "u09",
+    "lang": "en",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u10-en",
+    "question": "What is the credit score of each vendor?",
+    "difficulty": "unanswerable",
+    "ref": "u10",
+    "lang": "en",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u02-de",
+    "question": "Welche Lieferanten haben ein Nachhaltigkeitsrating unter B?",
+    "difficulty": "unanswerable",
+    "ref": "u02",
+    "lang": "de",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u03-de",
+    "question": "Wie hoch ist die durchschnittliche Lieferverzögerung in Tagen je Lieferant?",
+    "difficulty": "unanswerable",
+    "ref": "u03",
+    "lang": "de",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u06-de",
+    "question": "Welche Lieferanten stehen auf unserer Vorzugslieferantenliste?",
+    "difficulty": "unanswerable",
+    "ref": "u06",
+    "lang": "de",
+    "split": "test",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u08-de",
+    "question": "Wie hoch waren die Gesamtausgaben je Kostenstelle?",
+    "difficulty": "unanswerable",
+    "ref": "u08",
+    "lang": "de",
+    "split": "test",
+    "expected": "cannot_answer"
+  }
+]
