@@ -1,7 +1,15 @@
 import hashlib
 
 from sap_lift.build import build, sqlite_path
-from sap_lift.generate import N_INVOICES, N_VENDORS, content_hash, generate_rows
+from sap_lift.generate import (
+    AS_OF,
+    N_EQUIPMENT,
+    N_PRODUCTION_ORDERS,
+    N_PURCHASE_ORDERS,
+    N_VENDORS,
+    content_hash,
+    generate_rows,
+)
 
 
 def _scalar(conn, sql):
@@ -10,46 +18,56 @@ def _scalar(conn, sql):
 
 def test_row_counts(dbs):
     conn = dbs["tech"]
+    assert _scalar(conn, "SELECT COUNT(*) FROM EQUI") == N_EQUIPMENT
     assert _scalar(conn, "SELECT COUNT(*) FROM LFA1") == N_VENDORS
-    assert _scalar(conn, "SELECT COUNT(*) FROM RBKP") == N_INVOICES
-    assert _scalar(conn, "SELECT COUNT(*) FROM T001") == 3
-    assert _scalar(conn, "SELECT COUNT(*) FROM EKKO") == 2000
+    assert _scalar(conn, "SELECT COUNT(*) FROM EKKO") == N_PURCHASE_ORDERS
+    assert _scalar(conn, "SELECT COUNT(*) FROM AFKO") == N_PRODUCTION_ORDERS
+    assert _scalar(conn, "SELECT COUNT(*) FROM T001W") == 3
+    assert _scalar(conn, "SELECT COUNT(*) FROM CRHD") == 24
 
 
-def test_every_invoice_is_exactly_one_open_or_cleared_item(dbs):
+def test_every_machine_day_adds_up_to_1440_minutes(dbs):
     conn = dbs["tech"]
-    open_n = _scalar(conn, "SELECT COUNT(*) FROM BSIK")
-    cleared_n = _scalar(conn, "SELECT COUNT(*) FROM BSAK")
-    assert open_n + cleared_n == N_INVOICES
-    assert 1000 <= open_n <= 1800
-    both = _scalar(
+    bad = _scalar(
         conn,
-        "SELECT COUNT(*) FROM BSIK o JOIN BSAK c ON c.BELNR = o.BELNR AND c.GJAHR = o.GJAHR",
+        "SELECT COUNT(*) FROM (SELECT EQUNR, DATUM FROM ZMDE GROUP BY EQUNR, DATUM "
+        "HAVING SUM(DAUER) <> 1440)",
     )
-    assert both == 0
+    assert bad == 0
+    states = {r[0] for r in conn.execute("SELECT DISTINCT ZSTAT FROM ZMDE")}
+    assert states == {"R", "S", "I", "P", "U"}
 
 
 def test_reference_integrity(dbs):
     conn = dbs["tech"]
     checks = {
-        "LFB1 vendor": "SELECT COUNT(*) FROM LFB1 WHERE LIFNR NOT IN (SELECT LIFNR FROM LFA1)",
-        "LFB1 company": "SELECT COUNT(*) FROM LFB1 WHERE BUKRS NOT IN (SELECT BUKRS FROM T001)",
-        "LFBK vendor": "SELECT COUNT(*) FROM LFBK WHERE LIFNR NOT IN (SELECT LIFNR FROM LFA1)",
-        "EKKO vendor-company": (
-            "SELECT COUNT(*) FROM EKKO o WHERE NOT EXISTS "
-            "(SELECT 1 FROM LFB1 v WHERE v.LIFNR = o.LIFNR AND v.BUKRS = o.BUKRS)"
+        "CRHD plant": "SELECT COUNT(*) FROM CRHD WHERE WERKS NOT IN (SELECT WERKS FROM T001W)",
+        "EQUI plant": "SELECT COUNT(*) FROM EQUI WHERE WERKS NOT IN (SELECT WERKS FROM T001W)",
+        "EQUI work center": (
+            "SELECT COUNT(*) FROM EQUI e WHERE e.ARBPL <> '' AND NOT EXISTS "
+            "(SELECT 1 FROM CRHD w WHERE w.WERKS = e.WERKS AND w.ARBPL = e.ARBPL)"
         ),
-        "EKKO group": "SELECT COUNT(*) FROM EKKO WHERE EKGRP NOT IN (SELECT EKGRP FROM T024)",
+        "ZMDE machine": "SELECT COUNT(*) FROM ZMDE WHERE EQUNR NOT IN (SELECT EQUNR FROM EQUI)",
+        "AFIH machine": "SELECT COUNT(*) FROM AFIH WHERE EQUNR NOT IN (SELECT EQUNR FROM EQUI)",
+        "RESB order": "SELECT COUNT(*) FROM RESB WHERE AUFNR NOT IN (SELECT AUFNR FROM AFIH)",
+        "RESB material": "SELECT COUNT(*) FROM RESB WHERE MATNR NOT IN (SELECT MATNR FROM MARA)",
+        "AFKO material": "SELECT COUNT(*) FROM AFKO WHERE MATNR NOT IN (SELECT MATNR FROM MARA)",
+        "AFKO machine": "SELECT COUNT(*) FROM AFKO WHERE EQUNR NOT IN (SELECT EQUNR FROM EQUI)",
+        "QMEL material": "SELECT COUNT(*) FROM QMEL WHERE MATNR NOT IN (SELECT MATNR FROM MARA)",
+        "QMEL vendor": (
+            "SELECT COUNT(*) FROM QMEL WHERE LIFNR <> '' AND LIFNR NOT IN (SELECT LIFNR FROM LFA1)"
+        ),
+        "QMEL production order": (
+            "SELECT COUNT(*) FROM QMEL WHERE AUFNR <> '' AND AUFNR NOT IN (SELECT AUFNR FROM AFKO)"
+        ),
+        "MARC material": "SELECT COUNT(*) FROM MARC WHERE MATNR NOT IN (SELECT MATNR FROM MARA)",
+        "MARD plant data": (
+            "SELECT COUNT(*) FROM MARD d WHERE NOT EXISTS "
+            "(SELECT 1 FROM MARC c WHERE c.MATNR = d.MATNR AND c.WERKS = d.WERKS)"
+        ),
+        "EKKO vendor": "SELECT COUNT(*) FROM EKKO WHERE LIFNR NOT IN (SELECT LIFNR FROM LFA1)",
         "EKPO order": "SELECT COUNT(*) FROM EKPO WHERE EBELN NOT IN (SELECT EBELN FROM EKKO)",
-        "RBKP order": "SELECT COUNT(*) FROM RBKP WHERE EBELN NOT IN (SELECT EBELN FROM EKKO)",
-        "BSIK invoice": (
-            "SELECT COUNT(*) FROM BSIK o WHERE NOT EXISTS (SELECT 1 FROM RBKP i "
-            "WHERE i.BELNR = o.BELNR AND i.GJAHR = o.GJAHR AND i.BUKRS = o.BUKRS)"
-        ),
-        "BSAK invoice": (
-            "SELECT COUNT(*) FROM BSAK o WHERE NOT EXISTS (SELECT 1 FROM RBKP i "
-            "WHERE i.BELNR = o.BELNR AND i.GJAHR = o.GJAHR AND i.BUKRS = o.BUKRS)"
-        ),
+        "EKPO material": "SELECT COUNT(*) FROM EKPO WHERE MATNR NOT IN (SELECT MATNR FROM MARA)",
     }
     for name, sql in checks.items():
         assert _scalar(conn, sql) == 0, name
@@ -57,28 +75,30 @@ def test_reference_integrity(dbs):
 
 def test_flags_use_sap_style_blank_and_x(dbs):
     conn = dbs["tech"]
-    for table, col in [
-        ("LFA1", "SPERR"),
-        ("LFA1", "SPERM"),
-        ("LFA1", "LOEVM"),
-        ("LFB1", "ZAHLS"),
-        ("EKPO", "LOEKZ"),
-        ("EKPO", "ELIKZ"),
+    for table, col, allowed in [
+        ("EQUI", "LVORM", {"", "X"}),
+        ("MARA", "LVORM", {"", "X"}),
+        ("LFA1", "LOEVM", {"", "X"}),
+        ("LFA1", "SPERM", {"", "X"}),
+        ("EKPO", "LOEKZ", {"", "L"}),
+        ("EKPO", "ELIKZ", {"", "X"}),
     ]:
         values = {r[0] for r in conn.execute(f"SELECT DISTINCT {col} FROM {table}")}
-        assert values <= {"", "X", "A", "L"}, (table, col, values)
-        assert "" in values and len(values) >= 2
-        assert None not in values
+        assert values == allowed, (table, col, values)
 
 
-def test_money_is_exact_in_binary_floating_point(dbs):
+def test_money_and_quantities_are_exact_in_binary_floating_point(dbs):
     conn = dbs["tech"]
     for table, col in [
         ("EKPO", "NETWR"),
         ("EKPO", "NETPR"),
-        ("RBKP", "RMWWR"),
-        ("BSIK", "DMBTR"),
-        ("BSAK", "DMBTR"),
+        ("EKPO", "MENGE"),
+        ("AFIH", "ARBEI"),
+        ("AFIH", "AKOST"),
+        ("AFKO", "GAMNG"),
+        ("AFKO", "IASMG"),
+        ("RESB", "ENMNG"),
+        ("MARD", "LABST"),
     ]:
         bad = _scalar(
             conn, f"SELECT COUNT(*) FROM {table} WHERE ({col} * 4) != CAST({col} * 4 AS INTEGER)"
@@ -88,20 +108,46 @@ def test_money_is_exact_in_binary_floating_point(dbs):
 
 def test_business_traps_are_present(dbs):
     conn = dbs["tech"]
-    assert _scalar(conn, "SELECT COUNT(*) FROM EKPO WHERE LOEKZ = 'L'") > 0
-    assert _scalar(conn, "SELECT COUNT(*) FROM LFA1 WHERE STCEG = ''") > 0
-    foreign_docs = _scalar(
-        conn,
-        "SELECT COUNT(*) FROM BSIK o JOIN T001 c ON c.BUKRS = o.BUKRS WHERE o.WAERS <> c.WAERS",
-    )
-    assert foreign_docs > 0
+    # decommissioned but not flagged, and flagged but not decommissioned
+    assert _scalar(conn, "SELECT COUNT(*) FROM EQUI WHERE AUSDT <> '' AND LVORM = ''") > 0
+    assert _scalar(conn, "SELECT COUNT(*) FROM EQUI WHERE AUSDT = '' AND LVORM = 'X'") > 0
+    assert _scalar(conn, "SELECT COUNT(*) FROM EQUI WHERE ARBPL = ''") == 6
+    # open orders that are already overdue, and late production orders
     assert (
         _scalar(
             conn,
-            "SELECT COUNT(DISTINCT v.LIFNR) FROM LFA1 v JOIN LFBK b ON b.LIFNR = v.LIFNR WHERE b.BANKS <> v.LAND1",
+            "SELECT COUNT(*) FROM AFIH WHERE STTXT IN ('CRTD','REL') AND GLTRP < '"
+            + AS_OF.isoformat()
+            + "'",
         )
         > 0
     )
+    assert _scalar(conn, "SELECT COUNT(*) FROM AFKO WHERE GETRI > GLTRP") > 0
+    # purchase orders in more than one currency
+    assert _scalar(conn, "SELECT COUNT(DISTINCT WAERS) FROM EKKO") == 3
+    # spare parts below their reorder point exist
+    assert (
+        _scalar(
+            conn,
+            "SELECT COUNT(*) FROM (SELECT c.MATNR FROM MARC c LEFT JOIN MARD d "
+            "ON d.MATNR = c.MATNR AND d.WERKS = c.WERKS WHERE c.DISMM = 'VB' "
+            "GROUP BY c.MATNR, c.WERKS, c.MINBE HAVING COALESCE(SUM(d.LABST), 0) < c.MINBE)",
+        )
+        > 0
+    )
+
+
+def test_codes_can_be_decoded_from_the_data(dbs):
+    """Each code has a text column next to it, so an ontology built from data can learn it."""
+    conn = dbs["tech"]
+    pairs = conn.execute("SELECT DISTINCT STGRU, STGTX FROM ZMDE WHERE STGRU <> ''").fetchall()
+    codes = [p[0] for p in pairs]
+    assert len(codes) == len(set(codes))
+    assert ("E02", "Elektrikfehler") in pairs
+    pairs = conn.execute("SELECT DISTINCT FECOD, QMTXT FROM QMEL").fetchall()
+    assert len({p[0] for p in pairs}) == len(pairs) == 5
+    texts = {r[0] for r in conn.execute("SELECT DISTINCT KTEXT FROM AFIH WHERE AUART = 'PM01'")}
+    assert all(t.startswith("Störung") for t in texts)
 
 
 def test_same_seed_same_rows_and_hashes(tmp_path):
@@ -114,6 +160,6 @@ def test_same_seed_same_rows_and_hashes(tmp_path):
         assert content_hash(sqlite_path(tmp_path / "a", variant)) == content_hash(
             sqlite_path(tmp_path / "b", variant)
         )
-    a = (tmp_path / "a" / "sap_p2p_tech" / "evaluation.json").read_bytes()
-    b = (tmp_path / "b" / "sap_p2p_tech" / "evaluation.json").read_bytes()
+    a = (tmp_path / "a" / "sap_plant_tech" / "evaluation.json").read_bytes()
+    b = (tmp_path / "b" / "sap_plant_tech" / "evaluation.json").read_bytes()
     assert hashlib.sha256(a).digest() == hashlib.sha256(b).digest()

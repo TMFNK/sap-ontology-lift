@@ -1,0 +1,19 @@
+sap-ontology-lift
+Copyright 2026 MbitAI — https://www.mbitai.com
+
+This product includes software and benchmark tooling developed by MbitAI
+(https://www.mbitai.com).
+
+The factory tables, questions, and German paraphrases in datasets/ are
+synthetic. They imitate SAP names. They are not a real SAP extract, and
+no customer data appears.
+
+Third-party software referenced by this project:
+
+- NVIDIA Auto Ontology and auto-ontology-eval (Apache-2.0):
+  https://github.com/NVIDIA/auto-ontology
+  https://github.com/NVIDIA/auto-ontology-eval
+
+Per Apache License 2.0 section 4(d), any Derivative Works you distribute
+must include a readable copy of these attribution notices. This NOTICE
+file may not be removed.

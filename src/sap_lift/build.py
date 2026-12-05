@@ -10,7 +10,7 @@ from .generate import AS_OF, content_hash, generate_rows, row_counts, write_sqli
 from .questions import QUESTIONS, assign_splits, render_sql
 from .schema import VARIANTS, Variant
 
-DATASET_PREFIX = "sap_p2p"
+DATASET_PREFIX = "sap_plant"
 
 
 def dataset_name(variant: Variant) -> str:
@@ -43,6 +43,7 @@ def evaluation_entries(variant: Variant, seed: int) -> list[dict]:
                         "SQL": render_sql(q.sql, variant),
                         "difficulty": q.case,
                         "ref": q.ref,
+                        "persona": q.persona,
                         "lang": lang,
                         "split": split,
                         "pair_of": q.ref if lang == "de" else None,
@@ -70,6 +71,7 @@ def unanswerable_entries(seed: int) -> list[dict]:
                         "question": text,
                         "difficulty": "unanswerable",
                         "ref": q.ref,
+                        "persona": q.persona,
                         "lang": lang,
                         "split": split,
                         "expected": "cannot_answer",
