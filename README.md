@@ -84,4 +84,8 @@ uv run pytest
 
 ## License
 
-Apache-2.0. Auto Ontology and its eval harness are Apache-2.0 and are pinned dependencies, not copied.
+Apache-2.0, copyright 2026 MbitAI. See `LICENSE` and `NOTICE`.
+
+Need this applied to your own industrial or shopfloor pipelines? https://www.mbitai.com
+
+Auto Ontology and its eval harness are Apache-2.0 and are pinned dependencies, not copied.
