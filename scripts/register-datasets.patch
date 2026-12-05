@@ -1,0 +1,13 @@
+diff --git a/auto_ontology_eval/gym/tasks.py b/auto_ontology_eval/gym/tasks.py
+index b88edf2..b0a956b 100644
+--- a/auto_ontology_eval/gym/tasks.py
++++ b/auto_ontology_eval/gym/tasks.py
+@@ -121,6 +121,8 @@ DATASETS: dict[str, DatasetSpec] = {
+     # BEAVER. Gold SQL is MySQL dialect and each db_id is its own physical
+     # database. Seeded by scripts/seed/seed_beaverbench.py; not committed.
+     "beaverbench": DatasetSpec("beaverbench", "mysql", "beaverbench"),
++    "sap_plant_tech": DatasetSpec("sap_plant_tech", "sqlite", "sap_plant_tech"),
++    "sap_plant_friendly": DatasetSpec("sap_plant_friendly", "sqlite", "sap_plant_friendly"),
+ }
+ 
+ # Datasets whose evidence can be left out of the tasks. BEAVER's seed fills each

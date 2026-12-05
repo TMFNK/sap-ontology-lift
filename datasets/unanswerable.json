@@ -1,135 +1,150 @@
 [
   {
     "question_id": "u01-en",
-    "question": "What was the return on ad spend last quarter?",
+    "question": "What was the energy consumption of each machine last month?",
     "difficulty": "unanswerable",
     "ref": "u01",
+    "persona": "plant_manager",
     "lang": "en",
     "split": "dev",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u04-en",
-    "question": "How many employees work in each company code?",
+    "question": "Which machines will fail in the next 30 days?",
     "difficulty": "unanswerable",
     "ref": "u04",
+    "persona": "maintenance",
     "lang": "en",
     "split": "dev",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u05-en",
-    "question": "What discount rate did we negotiate with each vendor?",
+    "question": "What was the revenue per finished product in 2026?",
     "difficulty": "unanswerable",
     "ref": "u05",
+    "persona": "plant_manager",
     "lang": "en",
     "split": "dev",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u07-en",
-    "question": "What is the current stock level of each ordered material?",
+    "question": "In which shelf bin is each spare part stored?",
     "difficulty": "unanswerable",
     "ref": "u07",
+    "persona": "maintenance",
     "lang": "en",
     "split": "dev",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u01-de",
-    "question": "Wie hoch war der Return on Ad Spend im letzten Quartal?",
+    "question": "Wie hoch war der Energieverbrauch jeder Maschine im letzten Monat?",
     "difficulty": "unanswerable",
     "ref": "u01",
+    "persona": "plant_manager",
+    "lang": "de",
+    "split": "dev",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u04-de",
+    "question": "Welche Maschinen fallen in den nächsten 30 Tagen aus?",
+    "difficulty": "unanswerable",
+    "ref": "u04",
+    "persona": "maintenance",
+    "lang": "de",
+    "split": "dev",
+    "expected": "cannot_answer"
+  },
+  {
+    "question_id": "u05-de",
+    "question": "Wie hoch war der Umsatz je Fertigprodukt im Jahr 2026?",
+    "difficulty": "unanswerable",
+    "ref": "u05",
+    "persona": "plant_manager",
     "lang": "de",
     "split": "dev",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u02-en",
-    "question": "Which vendors have a sustainability rating below B?",
+    "question": "Which operator caused the most scrap?",
     "difficulty": "unanswerable",
     "ref": "u02",
+    "persona": "quality",
     "lang": "en",
     "split": "test",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u03-en",
-    "question": "What is the average delivery delay in days per vendor?",
+    "question": "What was the average vibration level of each machine in the week before its breakdowns?",
     "difficulty": "unanswerable",
     "ref": "u03",
+    "persona": "maintenance",
     "lang": "en",
     "split": "test",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u06-en",
-    "question": "Which vendors are on our preferred supplier list?",
+    "question": "What is the CO2 footprint of each production order?",
     "difficulty": "unanswerable",
     "ref": "u06",
+    "persona": "plant_manager",
     "lang": "en",
     "split": "test",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u08-en",
-    "question": "What was the total spend by cost center?",
+    "question": "What is the hourly labor rate of each maintenance technician?",
     "difficulty": "unanswerable",
     "ref": "u08",
+    "persona": "maintenance",
     "lang": "en",
     "split": "test",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u09-en",
-    "question": "How many invoices were disputed by the vendor?",
+    "question": "How satisfied are customers with each finished product?",
     "difficulty": "unanswerable",
     "ref": "u09",
+    "persona": "quality",
     "lang": "en",
     "split": "test",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u10-en",
-    "question": "What is the credit score of each vendor?",
+    "question": "Which supplier has the best price for each spare part?",
     "difficulty": "unanswerable",
     "ref": "u10",
+    "persona": "purchasing",
     "lang": "en",
     "split": "test",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u02-de",
-    "question": "Welche Lieferanten haben ein Nachhaltigkeitsrating unter B?",
+    "question": "Welcher Bediener hat den meisten Ausschuss verursacht?",
     "difficulty": "unanswerable",
     "ref": "u02",
+    "persona": "quality",
     "lang": "de",
     "split": "test",
     "expected": "cannot_answer"
   },
   {
     "question_id": "u03-de",
-    "question": "Wie hoch ist die durchschnittliche Lieferverzögerung in Tagen je Lieferant?",
+    "question": "Wie hoch war das durchschnittliche Schwingungsniveau jeder Maschine in der Woche vor ihren Störungen?",
     "difficulty": "unanswerable",
     "ref": "u03",
-    "lang": "de",
-    "split": "test",
-    "expected": "cannot_answer"
-  },
-  {
-    "question_id": "u06-de",
-    "question": "Welche Lieferanten stehen auf unserer Vorzugslieferantenliste?",
-    "difficulty": "unanswerable",
-    "ref": "u06",
-    "lang": "de",
-    "split": "test",
-    "expected": "cannot_answer"
-  },
-  {
-    "question_id": "u08-de",
-    "question": "Wie hoch waren die Gesamtausgaben je Kostenstelle?",
-    "difficulty": "unanswerable",
-    "ref": "u08",
+    "persona": "maintenance",
     "lang": "de",
     "split": "test",
     "expected": "cannot_answer"

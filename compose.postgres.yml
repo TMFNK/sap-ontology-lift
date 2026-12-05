@@ -1,0 +1,20 @@
+# For Davit's "Compose import" (Apple's container tool has no compose of its own).
+# The script scripts/module0/postgres_container.sh does the same with more checks.
+# After import, set the password in the service environment, and keep the PGDATA
+# line: an ext4 volume has a lost+found folder in its root.
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: sap-lift-postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: auto_ontology
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - sap_lift_pg:/var/lib/postgresql/data
+
+volumes:
+  sap_lift_pg:

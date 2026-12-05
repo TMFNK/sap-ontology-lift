@@ -1,7 +1,14 @@
 import collections
 import re
 
-from sap_lift.questions import CASES, DEV_PER_CASE, QUESTIONS, assign_splits, render_sql
+from sap_lift.questions import (
+    CASES,
+    DEV_PER_CASE,
+    PERSONAS,
+    QUESTIONS,
+    assign_splits,
+    render_sql,
+)
 
 
 def _rows(conn, sql):
@@ -33,6 +40,11 @@ def test_case_counts_match_the_plan():
     assert sum(1 for q in QUESTIONS if q.de and q.sql is None) == 5
 
 
+def test_every_question_has_a_known_persona():
+    assert all(q.persona in PERSONAS for q in QUESTIONS)
+    assert {q.persona for q in QUESTIONS} == set(PERSONAS)
+
+
 def test_no_unresolved_placeholders():
     for q in QUESTIONS:
         if q.sql is None:
@@ -59,29 +71,45 @@ def test_variants_return_the_same_results(dbs):
         assert tech == friendly, q.ref
 
 
+def _gold(conn, ref):
+    q = next(x for x in QUESTIONS if x.ref == ref)
+    return conn.execute(render_sql(q.sql, "tech")).fetchall()
+
+
 def test_gold_sql_does_not_trivially_collapse(dbs):
-    """A count that equals the whole table, or a total of zero, would make a weak question."""
+    """A count equal to the whole table, or a count of zero, would make a weak question."""
     conn = dbs["tech"]
-    total_vendors = conn.execute("SELECT COUNT(*) FROM LFA1").fetchone()[0]
-    for ref in ("d01", "d02", "d03", "d05", "d16", "d20", "c23"):
-        q = next(x for x in QUESTIONS if x.ref == ref)
-        value = conn.execute(render_sql(q.sql, "tech")).fetchone()[0]
-        assert 0 < value < total_vendors, ref
+    machines = conn.execute("SELECT COUNT(*) FROM EQUI").fetchone()[0]
+    for ref in ("c01", "c04", "c14", "c16", "d05", "d18", "d19", "d20"):
+        value = _gold(conn, ref)[0][0]
+        assert 0 < value < machines, ref
+
+
+def test_ranking_questions_have_exactly_one_winner(dbs):
+    conn = dbs["tech"]
+    assert len(_gold(conn, "d02")) == 1
+    assert len(_gold(conn, "d10")) == 1
 
 
 def test_definition_traps_give_different_answers_than_the_naive_column(dbs):
     conn = dbs["tech"]
 
-    def gold(ref):
-        q = next(x for x in QUESTIONS if x.ref == ref)
-        return conn.execute(render_sql(q.sql, "tech")).fetchone()[0]
+    def one(sql):
+        return conn.execute(sql).fetchone()[0]
 
-    naive_blocked = conn.execute("SELECT COUNT(*) FROM LFA1 WHERE SPERR = 'X'").fetchone()[0]
-    assert gold("d01") != naive_blocked
-    assert gold("d02") != naive_blocked
-    assert gold("d07") < conn.execute("SELECT COUNT(*) FROM BSIK").fetchone()[0]
-    assert gold("d09") != conn.execute("SELECT COUNT(*) FROM EKPO WHERE ELIKZ = ''").fetchone()[0]
-    assert gold("d03") + gold("d05") == conn.execute("SELECT COUNT(*) FROM LFA1").fetchone()[0]
+    assert _gold(conn, "d18")[0][0] != one("SELECT COUNT(*) FROM EQUI WHERE LVORM = ''")
+    assert _gold(conn, "d18")[0][0] != one("SELECT COUNT(*) FROM EQUI WHERE AUSDT = ''")
+    assert _gold(conn, "d03")[0][0] != one(
+        "SELECT COUNT(*) FROM AFIH WHERE STTXT IN ('CRTD', 'REL')"
+    )
+    assert _gold(conn, "d07")[0][0] != one("SELECT COUNT(*) FROM AFKO WHERE GETRI > GLTRP")
+    assert _gold(conn, "d13")[0][0] != one("SELECT COUNT(*) FROM EKPO WHERE ELIKZ = ''")
+    assert _gold(conn, "d16")[0][0] != one("SELECT COUNT(*) FROM LFA1 WHERE LOEVM = ''")
+    eur_naive = one(
+        "SELECT SUM(i.NETWR) FROM EKPO i JOIN EKKO o ON o.EBELN = i.EBELN "
+        "JOIN LFA1 v ON v.LIFNR = o.LIFNR WHERE i.LOEKZ = '' AND o.BEDAT >= '2026-01-01'"
+    )
+    assert sum(r[1] for r in _gold(conn, "m07")) < eur_naive
 
 
 def test_split_sizes_and_stratification():

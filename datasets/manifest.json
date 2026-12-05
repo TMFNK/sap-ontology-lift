@@ -3,55 +3,59 @@
   "as_of": "2026-11-30",
   "declare_fks": false,
   "row_counts": {
-    "T001": 3,
-    "T024": 8,
-    "LFA1": 300,
-    "LFB1": 405,
-    "LFBK": 376,
-    "EKKO": 2000,
-    "EKPO": 5924,
-    "RBKP": 4000,
-    "BSIK": 1400,
-    "BSAK": 2600
+    "T001W": 3,
+    "CRHD": 24,
+    "EQUI": 120,
+    "ZMDE": 18573,
+    "AFIH": 626,
+    "RESB": 1035,
+    "AFKO": 1500,
+    "QMEL": 430,
+    "MARA": 140,
+    "MARC": 346,
+    "MARD": 471,
+    "LFA1": 90,
+    "EKKO": 700,
+    "EKPO": 1251
   },
   "variants": {
     "tech": {
-      "dataset": "sap_p2p_tech",
-      "sqlite_content_sha256": "97c0d83b170f650b18636c0dbcf3808a8fa57ef2be049cbd74bfcc8bbc458981",
-      "evaluation_sha256": "b1a09f625e52ee89dbc6375f8709f3103112c3c1645b21d606bca9f029c64b3a",
-      "test_split_sha256": "f2d002810e1397da118c72b58e907f8103fca03724b1ca343c01d3266205367b",
+      "dataset": "sap_plant_tech",
+      "sqlite_content_sha256": "d6dd92f4c9eb6d6f7bf958490d9b893bde85472e6245710c7a3e39bbca64d0b6",
+      "evaluation_sha256": "3828c455c269ab578d2ac5205566d7d78f97347c1b77e326d5d39b786dd0fc38",
+      "test_split_sha256": "a2866e53864060c171ff5243aaf2c58a8feb6e7a07b682fb126d3b455575d403",
       "questions": 100,
       "index_ranges_0based_end_exclusive": {
         "dev": [
           0,
-          34
+          35
         ],
         "test": [
-          34,
+          35,
           100
         ]
       }
     },
     "friendly": {
-      "dataset": "sap_p2p_friendly",
-      "sqlite_content_sha256": "7687d843d6e49cae9b2d0c97c54b617f54d6e02ad9157dbdcd68441529a15afd",
-      "evaluation_sha256": "a32ddc8ac7182beb52e8f2e752eac51c9a8827153d96c769c64e281ccb4eecd4",
-      "test_split_sha256": "b4cd5db795be635fed9a5f554d2fe58fced60efd8e2edd53befe411feaeabd92",
+      "dataset": "sap_plant_friendly",
+      "sqlite_content_sha256": "1334fafb402cadc4adc4baf80f44743e9680924a2bc7a8ad5e49dc2b730dc74f",
+      "evaluation_sha256": "86061d0f5dff5f5bf0872c9474348f07edf99ee36c8879dbdb584f228bad9dc6",
+      "test_split_sha256": "832d52dd3902bcd2969acda71f9824390e49d913299764046be9a9c96167da0b",
       "questions": 100,
       "index_ranges_0based_end_exclusive": {
         "dev": [
           0,
-          34
+          35
         ],
         "test": [
-          34,
+          35,
           100
         ]
       }
     }
   },
   "unanswerable": {
-    "sha256": "f68b2bbdad41179fdebe5492a895aa0a68598d2fc5718b949ac76f5ca3b62f7f",
+    "sha256": "236cdf1dfbca22a938527efbe2066f04aaeb444a58bb8fba02cb2d5b312b08ea",
     "questions": 15
   }
 }

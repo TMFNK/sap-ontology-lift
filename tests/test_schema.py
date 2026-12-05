@@ -15,11 +15,12 @@ def test_default_ddl_has_primary_keys_but_no_foreign_keys_or_comments():
 
 def test_declare_fks_adds_foreign_keys():
     sql = "\n".join(create_table_sql(t, "tech", declare_fks=True) for t in TABLES)
-    assert "FOREIGN KEY (LIFNR) REFERENCES LFA1 (LIFNR)" in sql
+    assert "FOREIGN KEY (EQUNR) REFERENCES EQUI (EQUNR)" in sql
+    assert "FOREIGN KEY (WERKS) REFERENCES T001W (WERKS)" in sql
 
 
 def test_variants_describe_the_same_tables_with_different_names():
-    assert len(TABLES) == 10
+    assert len(TABLES) == 14
     for table in TABLES:
         assert table_name(table.tech, "tech") == table.tech
         assert table_name(table.tech, "friendly") != table.tech

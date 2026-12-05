@@ -69,7 +69,7 @@ def test_committed_datasets_match_a_fresh_build(built):
     committed = Path(__file__).resolve().parents[1] / "datasets"
     out, manifest = built
     assert json.loads((committed / "manifest.json").read_text(encoding="utf-8")) == manifest
-    for name in ("sap_p2p_tech", "sap_p2p_friendly"):
+    for name in ("sap_plant_tech", "sap_plant_friendly"):
         fresh = (out / name / "evaluation.json").read_bytes()
         assert (committed / name / "evaluation.json").read_bytes() == fresh
     assert (committed / "unanswerable.json").read_bytes() == (
